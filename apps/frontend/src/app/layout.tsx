@@ -4,6 +4,7 @@ import "./globals.css";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
 import { MobileNav } from "../components/layout/MobileNav";
+import { ProfileSetupModal } from "../components/ProfileSetupModal";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,6 +32,7 @@ export default function RootLayout({
           </main>
           <MobileNav />
         </div>
+        <ProfileSetupModal />
       </body>
     </html>
   );

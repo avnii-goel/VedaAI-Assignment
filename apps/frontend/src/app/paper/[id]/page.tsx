@@ -300,14 +300,16 @@ function getAnswerPlaceholder(qText: string) {
 }
 
 // PDF Document Component
-function PaperPDF({ paper, assignment }: { paper: any; assignment: any }) {
+function PaperPDF({ paper, assignment, profile }: { paper: any; assignment: any; profile?: any }) {
   const totalQuestions = paper.sections.reduce((sum: number, sec: any) => sum + sec.questions.length, 0);
+
+  const schoolTitle = profile?.school ? `${profile.school}, ${profile.city || ""}` : "Delhi Public School, Sector-4, Bokaro";
 
   return (
     <Document>
       <Page size="A4" style={pdfStyles.page}>
         {/* School name centered bold */}
-        <Text style={pdfStyles.schoolName}>Delhi Public School, Sector-4, Bokaro</Text>
+        <Text style={pdfStyles.schoolName}>{schoolTitle}</Text>
         <Text style={pdfStyles.centeredText}>Subject: {assignment?.subject || paper?.subject || "Subject"}</Text>
         <Text style={pdfStyles.centeredText}>Class: {assignment?.classGrade || paper?.classGrade || "Class"}</Text>
         
@@ -377,9 +379,20 @@ export default function PaperOutputPage() {
 
   const [paper, setPaper] = useState<any>(null);
   const [assignment, setAssignment] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+
+  // Load custom profile on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("vedaai_profile");
+    if (saved) {
+      try {
+        setProfile(JSON.parse(saved));
+      } catch {}
+    }
+  }, []);
 
   // Parallel fetches on mount
   useEffect(() => {
@@ -510,7 +523,7 @@ export default function PaperOutputPage() {
           </button>
 
           <PDFDownloadLink
-            document={<PaperPDF paper={paper} assignment={assignment} />}
+            document={<PaperPDF paper={paper} assignment={assignment} profile={profile} />}
             fileName={` वेदा-assignment-paper-${id}.pdf`}
             className="flex items-center gap-1.5 px-6 py-2.5 bg-primary-dark hover:bg-black text-white rounded-full text-xs font-bold transition-all shadow-md cursor-pointer"
           >
@@ -542,7 +555,7 @@ export default function PaperOutputPage() {
         </div>
 
         <PDFDownloadLink
-          document={<PaperPDF paper={paper} assignment={assignment} />}
+          document={<PaperPDF paper={paper} assignment={assignment} profile={profile} />}
           fileName={`वेदा-assignment-paper-${id}.pdf`}
           className="bg-white hover:bg-gray-100 text-primary-dark font-extrabold text-xs px-5 py-3 rounded-full flex items-center justify-center gap-1.5 shadow-md transition-colors shrink-0 cursor-pointer self-start md:self-auto"
         >
@@ -567,7 +580,7 @@ export default function PaperOutputPage() {
         {/* Exam Headers */}
         <div className="text-center mb-8 pb-4">
           <h1 className="text-xl md:text-2xl font-black text-text-main tracking-tight mb-2">
-            Delhi Public School, Sector-4, Bokaro
+            {profile?.school ? `${profile.school}, ${profile.city || ""}` : "Delhi Public School, Sector-4, Bokaro"}
           </h1>
           <h2 className="text-sm md:text-base font-bold text-text-main mb-1">
             Subject: {assignment?.subject}

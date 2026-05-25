@@ -25,6 +25,7 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const pathname = usePathname();
   const [count, setCount] = useState<number | null>(null);
+  const [profile, setProfile] = useState<{ school: string; city: string } | null>(null);
 
   // Fetch actual assignments count reactively on mount and on page changes, with a periodic polling fallback
   useEffect(() => {
@@ -47,6 +48,22 @@ export function Sidebar() {
     const interval = setInterval(fetchCount, 3000);
     return () => clearInterval(interval);
   }, [pathname]);
+
+  // Load custom school profile details
+  useEffect(() => {
+    const loadProfile = () => {
+      const saved = localStorage.getItem("vedaai_profile");
+      if (saved) {
+        try {
+          setProfile(JSON.parse(saved));
+        } catch {}
+      }
+    };
+    loadProfile();
+
+    window.addEventListener("vedaai-profile-updated", loadProfile);
+    return () => window.removeEventListener("vedaai-profile-updated", loadProfile);
+  }, []);
 
   return (
     <aside className="hidden md:flex flex-col w-64 h-screen bg-surface border-r border-border-subtle p-4 fixed left-0 top-0">
@@ -103,11 +120,11 @@ export function Sidebar() {
         <div className="flex items-center gap-3 bg-background-light p-3 rounded-xl border border-border-subtle">
           <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
             {/* Placeholder for School Avatar */}
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=school" alt="School" className="w-full h-full object-cover" />
+            <img src={`https://api.dicebear.com/7.x/initials/png?seed=${profile?.school ? encodeURIComponent(profile.school) : "school"}`} alt="School" className="w-full h-full object-cover" />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-bold text-text-main truncate">Delhi Public School</span>
-            <span className="text-xs text-text-muted truncate">Bokaro Steel City</span>
+            <span className="text-sm font-bold text-text-main truncate">{profile?.school || "Delhi Public School"}</span>
+            <span className="text-xs text-text-muted truncate">{profile?.city || "Bokaro Steel City"}</span>
           </div>
         </div>
       </div>

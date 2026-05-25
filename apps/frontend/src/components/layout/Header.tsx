@@ -1,15 +1,34 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Bell, ArrowLeft, Menu, ChevronDown, LayoutGrid } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 
 export function Header() {
   const router = useRouter();
   const pathname = usePathname();
+  const [profile, setProfile] = useState<{ name: string } | null>(null);
+
+  useEffect(() => {
+    const loadProfile = () => {
+      const saved = localStorage.getItem("vedaai_profile");
+      if (saved) {
+        try {
+          setProfile(JSON.parse(saved));
+        } catch {}
+      }
+    };
+    loadProfile();
+
+    window.addEventListener("vedaai-profile-updated", loadProfile);
+    return () => window.removeEventListener("vedaai-profile-updated", loadProfile);
+  }, []);
 
   let title = "Assignment";
   if (pathname === "/assignments") title = "Assignments";
   if (pathname === "/assignments/create") title = "Create Assignment";
+
+  const seedName = profile?.name ? encodeURIComponent(profile.name) : "John";
 
   return (
     <>
@@ -30,8 +49,8 @@ export function Header() {
             <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-orange rounded-full border-2 border-surface"></span>
           </button>
           <button className="flex items-center gap-2 hover:bg-background-light p-1.5 rounded-full transition-colors">
-            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=John" alt="User" className="w-8 h-8 rounded-full bg-gray-200" />
-            <span className="text-sm font-medium text-text-main hidden lg:block">John Doe</span>
+            <img src={`https://api.dicebear.com/7.x/avataaars/png?seed=${seedName}`} alt="User" className="w-8 h-8 rounded-full bg-gray-200" />
+            <span className="text-sm font-medium text-text-main hidden lg:block">{profile?.name || "John Doe"}</span>
             <ChevronDown className="w-4 h-4 text-text-muted hidden lg:block" />
           </button>
         </div>
@@ -50,7 +69,7 @@ export function Header() {
             <Bell className="w-5 h-5 text-text-main" />
             <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-primary-orange rounded-full border-2 border-surface"></span>
           </button>
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=John" alt="User" className="w-8 h-8 rounded-full bg-gray-200" />
+          <img src={`https://api.dicebear.com/7.x/avataaars/png?seed=${seedName}`} alt="User" className="w-8 h-8 rounded-full bg-gray-200" />
           <button className="p-1">
             <Menu className="w-6 h-6 text-text-main" />
           </button>
