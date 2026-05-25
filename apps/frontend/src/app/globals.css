@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary-orange: #E65A42;
+  --color-primary-dark: #1F2123;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F8F9FA;
+  --color-background-light: #EFEFEF;
+  --color-border-subtle: #EAEAEA;
+  --color-text-main: #1A1A1A;
+  --color-text-muted: #6B7280;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background-light);
+    color: var(--color-text-main);
+  }
+}
