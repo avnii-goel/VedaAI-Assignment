@@ -19,10 +19,15 @@ import './workers/assessmentWorker';
 dotenv.config();
 
 const app = express();
-app.use(cors({
-  origin: ["https://veda-ai-assignment-rose.vercel.app/"],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "https://veda-ai-assignment-rose.vercel.app",
+    ],
+    credentials: true,
+  })
+);
 app.use(helmet());
 app.use(express.json());
 
